@@ -33,3 +33,10 @@ pnpm-debug.log*
 # Project temp files
 temp_video.mp4
 *.tmp
+
+# ML model artifacts (keep local, do not push)
+*.onnx
+*.pt
+*.h5
+*.pth
+*.ckpt
