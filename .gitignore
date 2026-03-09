@@ -1,8 +1,13 @@
 # OS
 .DS_Store
 
+# Editors
+.vscode/
+.idea/
+
 # Python
 __pycache__/
+.pycache/
 *.py[cod]
 *.pyo
 *.pyd
@@ -16,6 +21,8 @@ htmlcov/
 .env
 .env.*
 !.env.example
+!.env.*.example
+!.env.local.example
 
 # Node / Next.js
 node_modules/
@@ -33,6 +40,7 @@ pnpm-debug.log*
 # Project temp files
 temp_video.mp4
 *.tmp
+.ipynb_checkpoints/
 
 # ML model artifacts (keep local, do not push)
 *.onnx

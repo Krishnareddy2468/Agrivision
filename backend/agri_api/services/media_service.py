@@ -9,6 +9,8 @@ import cv2
 import numpy as np
 from PIL import Image
 
+from agri_api.services.model_bootstrap import ensure_model_file
+
 _media_model: Any = None
 
 
@@ -19,14 +21,31 @@ def _resolve_model_path(model_path: str) -> Path:
     return Path(__file__).resolve().parents[2] / model_path
 
 
-def load_media_model(model_path: str) -> Any:
+def get_media_model_status(model_path: str, model_blob: str, try_load: bool = False) -> dict[str, Any]:
+    model_file = _resolve_model_path(model_path)
+    status: dict[str, Any] = {
+        "path": str(model_file),
+        "exists": model_file.exists(),
+        "loaded": _media_model is not None,
+    }
+
+    if try_load and status["exists"] and not status["loaded"]:
+        try:
+            load_media_model(model_path, model_blob)
+            status["loaded"] = True
+        except Exception as exc:
+            status["load_error"] = str(exc)
+
+    return status
+
+
+def load_media_model(model_path: str, model_blob: str) -> Any:
     global _media_model
     if _media_model is not None:
         return _media_model
 
     model_file = _resolve_model_path(model_path)
-    if not model_file.exists():
-        raise FileNotFoundError(f"Media model not found at: {model_file}")
+    model_file = ensure_model_file(model_file, model_blob)
 
     from ultralytics import YOLO  # Lazy import because this is heavy.
 
@@ -76,8 +95,8 @@ def _predict_video(file_storage, model) -> dict:
             os.remove(temp_video_path)
 
 
-def predict_media(file_storage, model_path: str) -> dict:
-    model = load_media_model(model_path)
+def predict_media(file_storage, model_path: str, model_blob: str) -> dict:
+    model = load_media_model(model_path, model_blob)
     filename = (file_storage.filename or "").lower()
 
     if filename.endswith((".png", ".jpg", ".jpeg")):

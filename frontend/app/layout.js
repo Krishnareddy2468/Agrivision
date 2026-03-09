@@ -10,8 +10,9 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en">
       <body>
+        <div className="bg-layer" />
         <NavBar />
-        <main className="container">{children}</main>
+        <main className="container page-enter">{children}</main>
       </body>
     </html>
   );
